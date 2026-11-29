@@ -1,0 +1,15 @@
+rules:
+  - id: no-cross-origin-network
+    patterns:
+      - pattern-either:
+          - pattern: fetch(...)
+          - pattern: new WebSocket(...)
+          - pattern: new XMLHttpRequest(...)
+          - pattern: navigator.sendBeacon(...)
+          - pattern: new EventSource(...)
+          - pattern: import(...)
+      - pattern-not: fetch("data/" + $X)
+      - pattern-not: fetch("data/" + $X + ".bin")
+    message: The page may fetch only its own data files by a relative data/ path. No other network access.
+    severity: ERROR
+    languages: [typescript, javascript]

@@ -1,0 +1,16 @@
+{
+  "name": "residualwatch",
+  "version": "1.0.0",
+  "description": "Spacecraft telemetry anomaly detection on NASA SMAP and MSL channels: a ridge-regression residual detector against simple baselines, scored by event, in the browser. Zero runtime dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "make test",
+    "test:browser": "node tests/browser.mjs",
+    "serve": "python3 -m http.server 8000 --directory docs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}

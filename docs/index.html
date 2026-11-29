@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Residualwatch - spacecraft telemetry anomaly detection, scored by event</title>
+<meta name="description" content="A ridge-regression residual detector for NASA SMAP and MSL telemetry channels, scored by event against simple baselines on held-out channels, in your browser.">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap head-row">
+    <div class="brand"><img src="icon.svg" alt="" width="34" height="34"><div><h1>Residualwatch</h1><p class="tag">telemetry anomalies, by event</p></div></div>
+    <nav>
+      <a href="#play" data-tab="play" class="tab on">Playground</a>
+      <a href="#results" data-tab="results" class="tab">Results</a>
+      <a href="#method" data-tab="method" class="tab">Method</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section id="tab-play" class="panel">
+    <p class="lede">Spacecraft send back hundreds of telemetry channels. Someone has to notice when one goes wrong. Pick a channel, a detector and a threshold: the line is the detector's score over the test period, the amber bands are the stretches people labelled as anomalies, and the teal marks are where the detector raises an alert.</p>
+    <div class="ask-bar">
+      <select id="ch-select" aria-label="telemetry channel"></select>
+      <select id="m-select" aria-label="detector"></select>
+    </div>
+    <div class="ask-bar">
+      <label class="ctl">threshold <input id="k-range" type="range" min="1" max="25" step="0.1" value="16" aria-label="alert threshold"> <span id="k-val"></span></label>
+      <label class="ctl">alert needs at least <select id="run-select" aria-label="minimum alert length"></select> steps</label>
+      <button id="reset" type="button" class="tab">use the chosen settings</button>
+    </div>
+    <div class="chips" id="status"></div>
+    <h3 id="ch-title">Channel</h3>
+    <div id="trace" class="trace"></div>
+    <p class="fine" id="trace-note"></p>
+  </section>
+
+  <section id="tab-results" class="panel hidden">
+    <p class="lede">Every number below is computed in your browser from the stored score bytes, except table 2, which was computed offline by tools/build.py. The tests in Node check the same numbers with a separate implementation in Python.</p>
+    <div id="results-grid"></div>
+  </section>
+
+  <section id="tab-method" class="panel hidden">
+    <dl class="method-dl">
+      <dt>The data</dt><dd>Real spacecraft telemetry per the dataset's authors: 81 labelled channels from the SMAP satellite and the Curiosity rover (MSL) as published with Hundman et al., "Detecting Spacecraft Anomalies Using LSTMs and Nonparametric Dynamic Thresholding", KDD 2018. Data from the Hugging Face mirror mumubai1021/telemanom (created 2026-11-23, third party). The author could not reach NASA's or Kaggle's copy, so could not check it byte for byte. The mirror declares bsd-3-clause; the telemanom repository says Apache 2.0 on its README badge and has a Caltech BSD-3 LICENSE.txt. Neither states a data licence, so the data terms are not clear. The labels (anomaly time ranges) come from labeled_anomalies.csv in the telemanom repository.</dd>
+      <dt>What is shipped</dt><dd>No telemetry values. docs/data holds one score byte per test time step for each of three detectors, the labelled ranges and the channel names. The code is MIT licensed; the files in docs/data are derived from NASA/JPL telemetry and have their own, separate terms. This project is not endorsed by NASA, JPL or Caltech. If the maintainers state different terms, or you want something removed, open an issue on the repository and the author will change it.</dd>
+      <dt>The detectors</dt><dd>Ridge autoregression: predict the next value from the last 48 values and the command flags, using the first 70% of the train series. The score is the smoothed size of the prediction error, in robust units measured on the last 30% of train. Persistence predicts the previous value. Distance from the train median uses no prediction at all. All three are smoothed the same way and scored in the same units.</dd>
+      <dt>What counts as detected</dt><dd>An alert is a run of steps whose score is above the threshold for at least the chosen number of steps. A labelled anomaly counts as detected if any alert step lies inside its range, at any point. A false alert is an alert that touches no labelled range. Recall is detected anomalies over labelled anomalies. Precision is alerts that touch a labelled range over all alerts. This is stricter than point-adjusted scoring, which credits a whole range for one hit and flatters detectors.</dd>
+      <dt>Dev and held-out channels</dt><dd>Channels are split by a seeded shuffle into 40 dev and 41 held-out channels. The settings (window, smoothing, threshold, minimum run) were chosen on the dev channels only, by event F1. Held-out numbers are for those settings. The threshold sweep on held-out channels is shown but was not used to choose.</dd>
+      <dt>What is by construction</dt><dd>Train series contain no labelled anomalies by assumption. The test series of 16 channels start where their train series ends, and 720 of 25,465 test windows (20 values each, over the mirror's 82 channels) repeat a train window exactly, in 8 channels, so train and test are not fully separate. The mirror has a channel T-10 with no label row; it is left out. P-2 is listed twice in the label file with overlapping ranges; they are merged into one.</dd>
+      <dt>Limits</dt><dd>Small data: 52 labelled anomalies in the held-out channels, 20 of them contextual. Values are anonymised and scaled by the dataset's authors, so nothing here says what any channel measures. The window, smoothing and threshold grids are the author's, and the chosen ridge settings sit at the edge of the window and smoothing grids. This is a toy next to the dataset authors' LSTM system and is not compared with their published numbers.</dd>
+    </dl>
+    <p class="fine">Cite: Hundman et al., KDD 2018 (<a href="https://arxiv.org/abs/1802.04431" rel="noopener">arXiv 1802.04431</a>); code and labels at <a href="https://github.com/khundman/telemanom" rel="noopener">github.com/khundman/telemanom</a>. Not endorsed by NASA, JPL or Caltech.</p>
+  </section>
+</main>
+<footer><div class="wrap">Code is MIT licensed. Data files in docs/data are derived numbers with separate terms. Telemetry from NASA/JPL as published by Hundman et al. Not endorsed by NASA, JPL or Caltech.</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
