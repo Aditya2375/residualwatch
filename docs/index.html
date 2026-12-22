@@ -9,25 +9,57 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="wrap head-row">
-    <div class="brand"><img src="icon.svg" alt="" width="34" height="34"><div><h1>Residualwatch</h1><p class="tag">telemetry anomalies, by event</p></div></div>
-    <nav>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#play"><img src="icon.svg" alt="" width="26" height="26"><span>Residualwatch</span></a>
+    <nav aria-label="Sections">
       <a href="#play" data-tab="play" class="tab on">Playground</a>
       <a href="#results" data-tab="results" class="tab">Results</a>
       <a href="#method" data-tab="method" class="tab">Method</a>
     </nav>
+    <a class="src" href="https://github.com/Aditya2375/residualwatch">Source</a>
   </div>
 </header>
-<main class="wrap">
-  <section id="tab-play" class="panel">
-    <p class="lede">Spacecraft send back hundreds of telemetry channels. Someone has to notice when one goes wrong. Pick a channel, a detector and a threshold: the line is the detector's score over the test period, the amber bands are the stretches people labelled as anomalies, and the teal marks are where the detector raises an alert.</p>
-    <div class="ask-bar">
-      <select id="ch-select" aria-label="telemetry channel"></select>
-      <select id="m-select" aria-label="detector"></select>
+
+<main>
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">spacecraft telemetry &middot; 81 real channels</p>
+      <h1>The tuned model finds 26 of 52 anomalies. So does guessing the last value.</h1>
+      <p class="lede">Residualwatch predicts each telemetry channel's next value from its recent past, calls a large smoothed prediction error an alert, and is scored by event on NASA's SMAP and MSL channels that people labelled. A ridge regression, a previous-value guess and a plain distance from the median all find the same 26 of 52 held-out anomalies. Move the ridge's alerts to random places and recall falls to 15.8%, so the alerts do land near real anomalies. The difference between the three detectors is inside the noise.</p>
+    </div>
+    <figure class="figure" aria-label="A detector score over time with labelled anomaly bands and alert marks">
+      <svg viewBox="0 0 320 142" role="img" aria-label="A score line over time with three shaded anomaly bands and four alert marks below the axis">
+        <rect x="89.9" y="2" width="28.6" height="118" class="band"/><rect x="198.6" y="2" width="22.9" height="118" class="band"/><rect x="261.6" y="2" width="14.3" height="118" class="band"/>
+        <line x1="4" y1="95.5" x2="316" y2="95.5" class="thr"/>
+        <polyline class="line" points="4.0,98.6 6.9,98.5 9.7,90.1 12.6,103.8 15.4,93.9 18.3,103.6 21.2,88.1 24.0,92.3 26.9,86.9 29.8,95.5 32.6,91.4 35.5,94.5 38.3,96.6 41.2,92.5 44.1,99.0 46.9,94.8 49.8,90.0 52.7,92.9 55.5,95.1 58.4,83.1 61.2,92.9 64.1,95.9 67.0,92.5 69.8,95.6 72.7,95.0 75.6,94.8 78.4,83.8 81.3,93.1 84.1,92.4 87.0,90.1 89.9,65.4 92.7,75.7 95.6,77.6 98.5,63.3 101.3,81.5 104.2,76.4 107.0,71.6 109.9,64.2 112.8,79.1 115.6,85.9 118.5,71.7 121.4,95.6 124.2,95.0 127.1,91.1 129.9,92.2 132.8,91.9 135.7,95.2 138.5,87.2 141.4,86.2 144.3,93.1 147.1,95.3 150.0,89.8 152.8,91.0 155.7,98.0 158.6,95.3 161.4,88.4 164.3,93.6 167.2,94.7 170.0,92.2 172.9,93.4 175.7,93.2 178.6,102.1 181.5,85.1 184.3,92.3 187.2,97.3 190.1,88.7 192.9,91.8 195.8,93.1 198.6,76.8 201.5,71.2 204.4,79.1 207.2,74.3 210.1,71.7 213.0,86.4 215.8,84.1 218.7,78.1 221.5,89.5 224.4,94.4 227.3,87.2 230.1,88.4 233.0,90.5 235.9,102.0 238.7,82.3 241.6,90.7 244.4,89.7 247.3,90.9 250.2,101.1 253.0,99.8 255.9,98.8 258.8,84.3 261.6,73.9 264.5,71.2 267.3,71.3 270.2,67.5 273.1,67.8 275.9,68.9 278.8,99.0 281.7,107.7 284.5,92.4 287.4,92.0 290.2,87.5 293.1,93.7 296.0,96.0 298.8,91.3 301.7,100.4 304.6,98.0 307.4,97.9 310.3,91.9 313.1,83.5 316.0,89.7"/>
+        <rect x="92.7" y="126" width="17.2" height="8" class="alert"/><rect x="204.4" y="126" width="11.4" height="8" class="alert"/><rect x="264.5" y="126" width="8.6" height="8" class="alert"/><rect x="161.4" y="126" width="5.7" height="8" class="alert"/>
+        <text x="4" y="141" font-size="7" fill="#6b7166">alerts</text>
+      </svg>
+      <figcaption>Score over the test period, amber bands are labelled anomalies, marks below the axis are alerts. An alert inside a band is a detection; one outside is a false alert.</figcaption>
+    </figure>
+  </section>
+
+  <div class="wrap"><section class="stats" aria-label="Headline measurements">
+    <div class="stat"><span class="n">26/52</span><span class="l">held-out anomalies found, by every one of the three detectors</span><span class="s">50% recall</span></div>
+    <div class="stat"><span class="n">58.5%</span><span class="l">F1 for the tuned ridge regression</span><span class="s">previous value 60.6% &middot; median distance 54.3%</span></div>
+    <div class="stat"><span class="n">15.8%</span><span class="l">recall when the same alerts are moved at random</span><span class="s">against 50% in place</span></div>
+    <div class="stat"><span class="n">6.6</span><span class="l">false alerts per 100,000 steps, ridge, held-out</span><span class="s">41 held-out channels</span></div>
+  </section></div>
+
+  <section id="tab-play" class="panel wrap">
+    <div class="panel-head">
+      <h2>Pick a channel and a detector</h2>
+      <p class="fine">The line is the detector's score over the test period, the amber bands are the stretches people labelled as anomalies, and the marks below the axis are where the detector raises an alert. Change the threshold and the minimum alert length and watch precision and recall move against each other.</p>
     </div>
     <div class="ask-bar">
-      <label class="ctl">threshold <input id="k-range" type="range" min="1" max="25" step="0.1" value="16" aria-label="alert threshold"> <span id="k-val"></span></label>
+      <label class="klabel" for="ch-select">Channel</label>
+      <select id="ch-select" aria-label="telemetry channel"></select>
+      <label class="klabel" for="m-select">Detector</label>
+      <select id="m-select" aria-label="detector"></select>
+    </div>
+    <div class="ask-bar controls">
+      <label class="ctl">threshold <input id="k-range" type="range" min="1" max="25" step="0.1" value="16" aria-label="alert threshold"> <span id="k-val" class="kval"></span></label>
       <label class="ctl">alert needs at least <select id="run-select" aria-label="minimum alert length"></select> steps</label>
       <button id="reset" type="button" class="tab">use the chosen settings</button>
     </div>
@@ -37,12 +69,19 @@
     <p class="fine" id="trace-note"></p>
   </section>
 
-  <section id="tab-results" class="panel hidden">
-    <p class="lede">Every number below is computed in your browser from the stored score bytes, except table 2, which was computed offline by tools/build.py. The tests in Node check the same numbers with a separate implementation in Python.</p>
+  <section id="tab-results" class="panel wrap hidden">
+    <div class="panel-head">
+      <h2>Results</h2>
+      <p class="fine">Every number below is computed in your browser from the stored score bytes, except table 2, which was computed offline by tools/build.py. The tests in Node check the same numbers with a separate implementation in Python. The held-out channels hold 52 labelled anomalies, so every percentage moves by about two points per anomaly.</p>
+    </div>
     <div id="results-grid"></div>
   </section>
 
-  <section id="tab-method" class="panel hidden">
+  <section id="tab-method" class="panel wrap hidden">
+    <div class="panel-head">
+      <h2>Method</h2>
+      <p class="fine">Real telemetry, anonymised and scaled by the dataset's authors, so nothing here says what any channel measures. This is a toy next to the dataset authors' LSTM system and is not compared with their published numbers.</p>
+    </div>
     <dl class="method-dl">
       <dt>The data</dt><dd>Real spacecraft telemetry per the dataset's authors: 81 labelled channels from the SMAP satellite and the Curiosity rover (MSL) as published with Hundman et al., "Detecting Spacecraft Anomalies Using LSTMs and Nonparametric Dynamic Thresholding", KDD 2018. Data from the Hugging Face mirror mumubai1021/telemanom (created 2026-11-23, third party). The author could not reach NASA's or Kaggle's copy, so could not check it byte for byte. The mirror declares bsd-3-clause; the telemanom repository says Apache 2.0 on its README badge and has a Caltech BSD-3 LICENSE.txt. Neither states a data licence, so the data terms are not clear. The labels (anomaly time ranges) come from labeled_anomalies.csv in the telemanom repository.</dd>
       <dt>What is shipped</dt><dd>No telemetry values. docs/data holds one score byte per test time step for each of three detectors, the labelled ranges and the channel names. The code is MIT licensed; the files in docs/data are derived from NASA/JPL telemetry and have their own, separate terms. This project is not endorsed by NASA, JPL or Caltech. If the maintainers state different terms, or you want something removed, open an issue on the repository and the author will change it.</dd>
